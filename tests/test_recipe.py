@@ -101,6 +101,8 @@ class RecipeTests(unittest.TestCase):
         self.assertFalse((ROOT / 'root/usr/share/gravity-image-test/no-internal-audio.conf').exists())
         self.assertIn('dracut --force --regenerate-all --no-hostonly', config)
         self.assertIn('t8132-j773g.dtb', config)
+        self.assertIn('initial-setup.service.d/10-gravity-vt7.conf', config)
+        self.assertIn('ExecStartPre=/usr/bin/chvt 7', config)
 
 
 if __name__ == '__main__':

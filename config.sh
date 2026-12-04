@@ -68,6 +68,12 @@ mkdir -p /var/log/journal
 if [[ "$kiwi_profiles" != *"GNOME"* ]] && [[ "$kiwi_profiles" != *"KDE"* ]]; then
 	## Enable initial-setup
 	systemctl enable initial-setup.service
+	## Switch to tty7 before Sway starts so wlroots sees an active logind session
+	mkdir -p /etc/systemd/system/initial-setup.service.d
+	cat > /etc/systemd/system/initial-setup.service.d/10-gravity-vt7.conf << 'EOF'
+[Service]
+ExecStartPre=/usr/bin/chvt 7
+EOF
 	## Enable reconfig mode
 	touch /etc/reconfigSys
 fi
