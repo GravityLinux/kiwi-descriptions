@@ -11,7 +11,8 @@ class RecipeTests(unittest.TestCase):
         tree = ET.parse(ROOT / 'platforms/workstation.xml').getroot()
         image_type = tree.find("preferences[@profiles='WorkstationCommon']/type")
         args = image_type.attrib['kernelcmdline'].split()
-        for arg in ('rhgb', 'quiet', 'nohlt', 'idle=nop', 'arm64.nowfxt',
+        self.assertNotIn('nohlt', args)
+        for arg in ('rhgb', 'quiet', 'idle=nop', 'arm64.nowfxt',
                     'appledrm.hdmi_audio=1'):
             self.assertEqual(args.count(arg), 1, arg)
         for name in ('Workstation-KDE', 'Workstation-KDE-Test', 'Workstation-Sway-Experimental'):
@@ -86,8 +87,13 @@ class RecipeTests(unittest.TestCase):
             self.assertIn(package, common)
         for package in ('speakersafetyd', 'gravity-speakersafetyd', 'asahi-audio'):
             self.assertIn(package, names('WorkstationCommon', 'ignore'))
+        exp = names('Experimental', 'package')
+        self.assertIn('beatdropd', exp)
+        self.assertIn('gravity-audio-j713', exp)
         config = (ROOT / 'config.sh').read_text()
         self.assertNotIn('systemctl mask speakersafetyd.service', config)
+        self.assertIn('CONFIG_SND_SOC_APPLE_SPEAKER_SAFETY=y', config)
+        self.assertIn('CONFIG_ARM_APPLE_M4_CPUIDLE=y', config)
         self.assertIn('CONFIG_SND_SOC_APPLE_T8132_SPEAKER=y', config)
         self.assertIn('CONFIG_SND_SOC_TAS2764=y', config)
         self.assertIn('CONFIG_SND_SOC_APPLE_MCA=y', config)

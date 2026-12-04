@@ -120,10 +120,12 @@ sed -i 's:\(DEFAULTKERNEL=\)kernel-core:\1kernel-16k-core:' /etc/sysconfig/kerne
 # Fail closed if a stock package silently satisfied a Gravity dependency.
 for package in kernel-16k-core mesa-dri-drivers mesa-vulkan-drivers gravity-bootloader uboot-images-armv8; do
     [[ "$(rpm -q --qf '%{RELEASE}' "$package")" == *gravity* ]]
-    if [[ "$kiwi_profiles" == *"Experimental"* ]]; then
-        [[ "$(rpm -q --qf '%{RELEASE}' "$package")" == *gravity.experimental* ]]
-    fi
 done
+if [[ "$kiwi_profiles" == *"Experimental"* ]]; then
+    for package in gravity-bootloader uboot-images-armv8 beatdropd gravity-platform-metapackage-core; do
+        [[ "$(rpm -q --qf '%{RELEASE}' "$package")" == *gravity.experimental* ]]
+    done
+fi
 test -s /boot/dtb/apple/t8132-j773g.dtb
 
 # Both M4 profiles use protected kernel audio, not the legacy userspace DSP.
@@ -132,7 +134,12 @@ if [[ "$kiwi_profiles" == *"WorkstationCommon"* ]]; then
     audio_configs=(/boot/config-*16k*)
     (( ${#audio_configs[@]} > 0 ))
     for audio_config in "${audio_configs[@]}"; do
-        grep -qx 'CONFIG_SND_SOC_APPLE_T8132_SPEAKER=y' "$audio_config"
+        if [[ "$kiwi_profiles" == *"Experimental"* ]]; then
+            grep -qx 'CONFIG_SND_SOC_APPLE_SPEAKER_SAFETY=y' "$audio_config"
+            grep -qx 'CONFIG_ARM_APPLE_M4_CPUIDLE=y' "$audio_config"
+        else
+            grep -qx 'CONFIG_SND_SOC_APPLE_T8132_SPEAKER=y' "$audio_config"
+        fi
         grep -qx 'CONFIG_SND_SOC_TAS2764=y' "$audio_config"
         grep -qx 'CONFIG_SND_SOC_APPLE_MCA=y' "$audio_config"
     done
