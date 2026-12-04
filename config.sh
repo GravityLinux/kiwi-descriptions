@@ -72,9 +72,6 @@ if [[ "$kiwi_profiles" != *"GNOME"* ]] && [[ "$kiwi_profiles" != *"KDE"* ]]; the
 	touch /etc/reconfigSys
 fi
 
-## Enable swap setup on firstboot
-systemctl enable gravity-setup-swap-firstboot.service
-
 ## Enable extras install on firstboot; this will only run if the extras are
 ## actually present (and self disable afterwards)
 systemctl enable gravity-extras-firstboot.service
