@@ -89,7 +89,7 @@ class RecipeTests(unittest.TestCase):
             self.assertIn(package, names('WorkstationCommon', 'ignore'))
         exp = names('Experimental', 'package')
         self.assertIn('beatdropd', exp)
-        self.assertIn('gravity-audio-j713', exp)
+        self.assertIn('gravity-audio', exp)
         config = (ROOT / 'config.sh').read_text()
         self.assertNotIn('systemctl mask speakersafetyd.service', config)
         self.assertIn('CONFIG_SND_SOC_APPLE_SPEAKER_SAFETY=y', config)

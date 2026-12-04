@@ -50,6 +50,6 @@
 	</packages>
 	<packages type="image" profiles="Experimental">
 		<package name="beatdropd"/>
-		<package name="gravity-audio-j713"/>
+		<package name="gravity-audio"/>
 	</packages>
 </image>
