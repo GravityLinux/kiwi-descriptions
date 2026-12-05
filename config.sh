@@ -61,6 +61,9 @@ passwd -l root
 ## Enable persistent journal
 mkdir -p /var/log/journal
 
+## Ensure NTP clock sync is enabled on boot (critical on boards without an RTC)
+systemctl enable chronyd.service
+
 #======================================
 # Setup firstboot initial setup
 #--------------------------------------
