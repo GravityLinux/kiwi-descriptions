@@ -40,6 +40,8 @@
 		<package name="fuse"/>
 		<package name="kde-l10n"/>
 		<ignore name="@admin-tools"/>
+		<ignore name="fedora-release-kde-desktop"/>
+		<ignore name="fedora-release-identity-kde-desktop"/>
 		<ignore name="initial-setup"/> <!-- redundant with plasma-setup -->
 		<ignore name="gnome-disk-utility"/>
 		<ignore name="system-config-printer"/>
