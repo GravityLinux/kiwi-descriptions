@@ -6,6 +6,9 @@
 		<profile name="KDE-Desktop" description="KDE Plasma Desktop">
 			<requires profile="DesktopCommon"/>
 		</profile>
+		<profile name="GNOME-Desktop" description="GNOME Desktop">
+			<requires profile="DesktopCommon"/>
+		</profile>
 		<profile name="Sway-Desktop" description="Sway Wayland desktop">
 			<requires profile="Common"/>
 		</profile>
@@ -45,6 +48,18 @@
 		<ignore name="initial-setup"/> <!-- redundant with plasma-setup -->
 		<ignore name="gnome-disk-utility"/>
 		<ignore name="system-config-printer"/>
+	</packages>
+	<packages type="bootstrap" patternType="plusRecommended" profiles="GNOME-Desktop">
+		<package name="gravity-release"/>
+		<package name="gravity-release-identity-basic"/>
+	</packages>
+	<packages type="image" patternType="plusRecommended" profiles="GNOME-Desktop">
+		<namedCollection name="workstation-product-environment"/>
+		<ignore name="fedora-release-workstation"/>
+		<ignore name="fedora-release-identity-workstation"/>
+		<ignore name="fedora-logos"/>
+		<ignore name="gnome-shell-extension-background-logo"/>
+		<ignore name="initial-setup"/> <!-- redundant with gnome-initial-setup -->
 	</packages>
 	<packages type="bootstrap" profiles="Sway-Desktop">
 		<package name="gravity-release"/>

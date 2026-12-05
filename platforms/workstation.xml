@@ -14,6 +14,11 @@
 			<requires profile="KDE-Desktop"/>
 			<requires profile="Experimental"/>
 		</profile>
+		<profile name="Workstation-GNOME" description="Workstation with GNOME Desktop">
+			<requires profile="WorkstationCommon"/>
+			<requires profile="GNOME-Desktop"/>
+			<requires profile="Experimental"/>
+		</profile>
 		<profile name="Workstation-Sway-Experimental" description="Experimental workstation with Sway">
 			<requires profile="WorkstationCommon"/>
 			<requires profile="Sway-Desktop"/>

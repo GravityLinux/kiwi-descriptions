@@ -16,9 +16,37 @@ class RecipeTests(unittest.TestCase):
                     'appledrm.hdmi_audio=1'):
             self.assertEqual(args.count(arg), 1, arg)
         for name in ('Workstation-KDE', 'Workstation-KDE-Test',
-                     'Workstation-KDE-Experimental', 'Workstation-Sway-Experimental'):
+                     'Workstation-KDE-Experimental', 'Workstation-GNOME',
+                     'Workstation-Sway-Experimental'):
             profile = tree.find(f"profiles/profile[@name='{name}']")
             self.assertIsNotNone(profile.find("requires[@profile='WorkstationCommon']"))
+
+    def test_gnome_profile_closure(self):
+        trees = [ET.parse(path).getroot() for folder in ('components', 'platforms', 'repositories')
+                 for path in (ROOT / folder).glob('*.xml')]
+        profiles = {p.attrib['name']: p for tree in trees for p in tree.findall('profiles/profile')}
+        def closure(name):
+            result = {name}
+            for requirement in profiles[name].findall('requires'):
+                result |= closure(requirement.attrib['profile'])
+            return result
+        gnome = closure('Workstation-GNOME')
+        self.assertTrue({'Stable', 'Experimental', 'WorkstationCommon',
+                         'DesktopCommon', 'GNOME-Desktop'} <= gnome)
+        self.assertNotIn('KDE-Desktop', gnome)
+        self.assertNotIn('Sway-Desktop', gnome)
+        def items(selected, kind):
+            return {p.attrib['name'] for tree in trees for group in tree.findall('packages')
+                    if group.attrib.get('profiles') in selected for p in group.findall(kind)}
+        pkgs = items(gnome, 'package')
+        ignores = items(gnome, 'ignore')
+        collections = items(gnome, 'namedCollection')
+        self.assertIn('workstation-product-environment', collections)
+        self.assertTrue({'gravity-release', 'gravity-release-identity-basic',
+                         'gravity-repos-experimental', 'beatdropd', 'gravity-audio'} <= pkgs)
+        self.assertNotIn('gravity-platform-metapackage-plasma', pkgs)
+        self.assertTrue({'fedora-release-workstation',
+                         'fedora-release-identity-workstation'} <= ignores)
 
     def test_sway_experimental_is_separate_from_stable_kde(self):
         trees = [ET.parse(path).getroot() for folder in ('components', 'platforms', 'repositories')

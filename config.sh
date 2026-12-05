@@ -93,6 +93,9 @@ if [[ "$kiwi_profiles" == *"GNOME"* ]] || [[ "$kiwi_profiles" == *"KDE"* ]] || [
 else
 	systemctl set-default multi-user.target
 fi
+if [[ "$kiwi_profiles" == *"GNOME"* ]]; then
+    systemctl enable gdm.service
+fi
 if [[ "$kiwi_profiles" == *"Sway"* ]]; then
     systemctl enable sddm.service
 fi
