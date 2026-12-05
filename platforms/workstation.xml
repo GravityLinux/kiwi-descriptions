@@ -9,6 +9,11 @@
 			<requires profile="WorkstationCommon"/>
 			<requires profile="KDE-Desktop"/>
 		</profile>
+		<profile name="Workstation-KDE-Experimental" description="Experimental workstation with KDE Desktop">
+			<requires profile="WorkstationCommon"/>
+			<requires profile="KDE-Desktop"/>
+			<requires profile="Experimental"/>
+		</profile>
 		<profile name="Workstation-Sway-Experimental" description="Experimental workstation with Sway">
 			<requires profile="WorkstationCommon"/>
 			<requires profile="Sway-Desktop"/>

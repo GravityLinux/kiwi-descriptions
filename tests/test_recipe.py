@@ -15,7 +15,8 @@ class RecipeTests(unittest.TestCase):
         for arg in ('rhgb', 'quiet', 'idle=nop', 'arm64.nowfxt',
                     'appledrm.hdmi_audio=1'):
             self.assertEqual(args.count(arg), 1, arg)
-        for name in ('Workstation-KDE', 'Workstation-KDE-Test', 'Workstation-Sway-Experimental'):
+        for name in ('Workstation-KDE', 'Workstation-KDE-Test',
+                     'Workstation-KDE-Experimental', 'Workstation-Sway-Experimental'):
             profile = tree.find(f"profiles/profile[@name='{name}']")
             self.assertIsNotNone(profile.find("requires[@profile='WorkstationCommon']"))
 
@@ -30,9 +31,12 @@ class RecipeTests(unittest.TestCase):
             return result
         sway = closure('Workstation-Sway-Experimental')
         kde = closure('Workstation-KDE')
+        kde_exp = closure('Workstation-KDE-Experimental')
         self.assertTrue({'Stable', 'Experimental', 'Sway-Desktop'} <= sway)
         self.assertNotIn('KDE-Desktop', sway)
         self.assertNotIn('Experimental', kde)
+        self.assertTrue({'Stable', 'Experimental', 'KDE-Desktop'} <= kde_exp)
+        self.assertNotIn('Sway-Desktop', kde_exp)
         def packages(selected):
             return {p.attrib['name'] for tree in trees for group in tree.findall('packages')
                     if group.attrib.get('profiles') in selected for p in group.findall('package')}
