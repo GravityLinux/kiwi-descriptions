@@ -9,12 +9,22 @@
 			<requires profile="WorkstationCommon"/>
 			<requires profile="KDE-Desktop"/>
 		</profile>
+		<profile name="Workstation-GNOME" description="Workstation with GNOME Desktop">
+			<requires profile="Stable"/>
+			<requires profile="WorkstationCommon"/>
+			<requires profile="GNOME-Desktop"/>
+		</profile>
+		<profile name="Workstation-Sway" description="Workstation with Sway Desktop">
+			<requires profile="Stable"/>
+			<requires profile="WorkstationCommon"/>
+			<requires profile="Sway-Desktop"/>
+		</profile>
 		<profile name="Workstation-KDE-Experimental" description="Experimental workstation with KDE Desktop">
 			<requires profile="WorkstationCommon"/>
 			<requires profile="KDE-Desktop"/>
 			<requires profile="Experimental"/>
 		</profile>
-		<profile name="Workstation-GNOME" description="Workstation with GNOME Desktop">
+		<profile name="Workstation-GNOME-Experimental" description="Experimental workstation with GNOME Desktop">
 			<requires profile="WorkstationCommon"/>
 			<requires profile="GNOME-Desktop"/>
 			<requires profile="Experimental"/>
@@ -51,15 +61,13 @@
 		<package name="pipewire-alsa"/>
 		<package name="pipewire-pulseaudio"/>
 		<package name="wireplumber"/>
+		<package name="beatdropd"/>
+		<package name="gravity-audio"/>
 		<ignore name="gravity-platform-metapackage"/>
 		<ignore name="gravity-platform-metapackage-audio"/>
 		<ignore name="asahi-platform-metapackage*"/>
 		<ignore name="asahi-audio"/>
 		<ignore name="speakersafetyd"/>
 		<ignore name="gravity-speakersafetyd"/>
-	</packages>
-	<packages type="image" profiles="Experimental">
-		<package name="beatdropd"/>
-		<package name="gravity-audio"/>
 	</packages>
 </image>

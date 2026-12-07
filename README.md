@@ -5,9 +5,11 @@ See NOTICE for source attribution and COPYING for the license.
 
 ## Profiles
 
+- `Workstation-KDE`: stable KDE Plasma image using published `adevwithanidea/gravity` RPMs.
+- `Workstation-GNOME`: stable GNOME image using published `adevwithanidea/gravity` RPMs.
+- `Workstation-Sway`: stable Sway image using published `adevwithanidea/gravity` RPMs.
+- `Workstation-KDE-Experimental`, `Workstation-GNOME-Experimental`, `Workstation-Sway-Experimental`: experimental channel variants pulling `adevwithanidea/gravity-experimental`.
 - `Workstation-KDE-Test`: temporary hardware bring-up image using staging RPMs.
-- `Workstation-KDE`: eventual release profile using published RPMs. Not release-ready.
-- `Workstation-Sway-Experimental`: Sway with stable and experimental Gravity RPMs.
 
 The Sway profile uses Fedora's Sway configuration, SDDM Wayland greeter and
 Initial Setup, plus a terminal, browser and portals. It uses the generic Gravity

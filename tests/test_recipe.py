@@ -15,9 +15,9 @@ class RecipeTests(unittest.TestCase):
         for arg in ('rhgb', 'quiet', 'idle=nop', 'arm64.nowfxt',
                     'appledrm.hdmi_audio=1'):
             self.assertEqual(args.count(arg), 1, arg)
-        for name in ('Workstation-KDE', 'Workstation-KDE-Test',
-                     'Workstation-KDE-Experimental', 'Workstation-GNOME',
-                     'Workstation-Sway-Experimental'):
+        for name in ('Workstation-KDE', 'Workstation-GNOME', 'Workstation-Sway',
+                     'Workstation-KDE-Test', 'Workstation-KDE-Experimental',
+                     'Workstation-GNOME-Experimental', 'Workstation-Sway-Experimental'):
             profile = tree.find(f"profiles/profile[@name='{name}']")
             self.assertIsNotNone(profile.find("requires[@profile='WorkstationCommon']"))
 
@@ -31,24 +31,31 @@ class RecipeTests(unittest.TestCase):
                 result |= closure(requirement.attrib['profile'])
             return result
         gnome = closure('Workstation-GNOME')
-        self.assertTrue({'Stable', 'Experimental', 'WorkstationCommon',
+        gnome_exp = closure('Workstation-GNOME-Experimental')
+        self.assertTrue({'Stable', 'WorkstationCommon',
                          'DesktopCommon', 'GNOME-Desktop'} <= gnome)
+        self.assertNotIn('Experimental', gnome)
         self.assertNotIn('KDE-Desktop', gnome)
         self.assertNotIn('Sway-Desktop', gnome)
+        self.assertTrue({'Stable', 'Experimental', 'WorkstationCommon',
+                         'DesktopCommon', 'GNOME-Desktop'} <= gnome_exp)
         def items(selected, kind):
             return {p.attrib['name'] for tree in trees for group in tree.findall('packages')
                     if group.attrib.get('profiles') in selected for p in group.findall(kind)}
         pkgs = items(gnome, 'package')
+        exp_pkgs = items(gnome_exp, 'package')
         ignores = items(gnome, 'ignore')
         collections = items(gnome, 'namedCollection')
         self.assertIn('workstation-product-environment', collections)
         self.assertTrue({'gravity-release', 'gravity-release-identity-basic',
-                         'gravity-repos-experimental', 'beatdropd', 'gravity-audio'} <= pkgs)
+                         'beatdropd', 'gravity-audio'} <= pkgs)
+        self.assertNotIn('gravity-repos-experimental', pkgs)
+        self.assertIn('gravity-repos-experimental', exp_pkgs)
         self.assertNotIn('gravity-platform-metapackage-plasma', pkgs)
         self.assertTrue({'fedora-release-workstation',
                          'fedora-release-identity-workstation'} <= ignores)
 
-    def test_sway_experimental_is_separate_from_stable_kde(self):
+    def test_stable_and_experimental_profiles_are_separate(self):
         trees = [ET.parse(path).getroot() for folder in ('components', 'platforms', 'repositories')
                  for path in (ROOT / folder).glob('*.xml')]
         profiles = {p.attrib['name']: p for tree in trees for p in tree.findall('profiles/profile')}
@@ -57,11 +64,15 @@ class RecipeTests(unittest.TestCase):
             for requirement in profiles[name].findall('requires'):
                 result |= closure(requirement.attrib['profile'])
             return result
-        sway = closure('Workstation-Sway-Experimental')
+        sway = closure('Workstation-Sway')
+        sway_exp = closure('Workstation-Sway-Experimental')
         kde = closure('Workstation-KDE')
         kde_exp = closure('Workstation-KDE-Experimental')
-        self.assertTrue({'Stable', 'Experimental', 'Sway-Desktop'} <= sway)
+        self.assertTrue({'Stable', 'Sway-Desktop'} <= sway)
+        self.assertNotIn('Experimental', sway)
         self.assertNotIn('KDE-Desktop', sway)
+        self.assertTrue({'Stable', 'Experimental', 'Sway-Desktop'} <= sway_exp)
+        self.assertNotIn('KDE-Desktop', sway_exp)
         self.assertNotIn('Experimental', kde)
         self.assertTrue({'Stable', 'Experimental', 'KDE-Desktop'} <= kde_exp)
         self.assertNotIn('Sway-Desktop', kde_exp)
@@ -69,9 +80,12 @@ class RecipeTests(unittest.TestCase):
             return {p.attrib['name'] for tree in trees for group in tree.findall('packages')
                     if group.attrib.get('profiles') in selected for p in group.findall('package')}
         self.assertTrue({'sway', 'sway-config-fedora', 'sddm-wayland-sway',
-                         'initial-setup-gui-wayland-sway', 'gravity-repos-experimental'} <= packages(sway))
+                         'initial-setup-gui-wayland-sway', 'beatdropd', 'gravity-audio'} <= packages(sway))
+        self.assertNotIn('gravity-repos-experimental', packages(sway))
+        self.assertIn('gravity-repos-experimental', packages(sway_exp))
         self.assertNotIn('gravity-platform-metapackage-plasma', packages(sway))
         self.assertIn('gravity-platform-metapackage-plasma', packages(kde))
+        self.assertTrue({'beatdropd', 'gravity-audio'} <= packages(kde))
         repos = {repo.attrib['alias']: repo for tree in trees for repo in tree.findall('repository')}
         self.assertEqual(repos['gravity'].attrib['priority'], repos['gravity-experimental'].attrib['priority'])
 
@@ -115,18 +129,15 @@ class RecipeTests(unittest.TestCase):
         common = names('WorkstationCommon', 'package')
         self.assertNotIn('gravity-platform-metapackage', common)
         self.assertIn('gravity-platform-metapackage-core', common)
-        for package in ('pipewire', 'pipewire-alsa', 'pipewire-pulseaudio', 'wireplumber'):
+        for package in ('pipewire', 'pipewire-alsa', 'pipewire-pulseaudio', 'wireplumber',
+                        'beatdropd', 'gravity-audio'):
             self.assertIn(package, common)
         for package in ('speakersafetyd', 'gravity-speakersafetyd', 'asahi-audio'):
             self.assertIn(package, names('WorkstationCommon', 'ignore'))
-        exp = names('Experimental', 'package')
-        self.assertIn('beatdropd', exp)
-        self.assertIn('gravity-audio', exp)
         config = (ROOT / 'config.sh').read_text()
         self.assertNotIn('systemctl mask speakersafetyd.service', config)
         self.assertIn('CONFIG_SND_SOC_APPLE_SPEAKER_SAFETY=y', config)
         self.assertIn('CONFIG_ARM_APPLE_M4_CPUIDLE=y', config)
-        self.assertIn('CONFIG_SND_SOC_APPLE_T8132_SPEAKER=y', config)
         self.assertIn('CONFIG_SND_SOC_TAS2764=y', config)
         self.assertIn('CONFIG_SND_SOC_APPLE_MCA=y', config)
         self.assertIn('rm -f /etc/modprobe.d/gravity-test-no-internal-audio.conf', config)
