@@ -61,7 +61,7 @@ a final release. The release profile uses the published repository.
 
 Both profiles retain Fedora's base and updates repositories, RPM signature
 checking, and the checked-in Gravity COPR signing key. No upstream hardware COPRs are used
-by the active recipe. Hardware ABI names, apple_m1, m1n1/boot.bin, and Fedora's
+by the active recipe. Hardware ABI names, apple_m1, and Fedora's
 GRUB/ESP paths are deliberately retained.
 
 ## Build inside the temporary Fedora AArch64 QEMU VM
@@ -93,7 +93,7 @@ sudo kiwi-ng --profile=Workstation-KDE-Test image info --description . --resolve
 Successful XML validation is not a completed dependency transaction or image
 build. Kernel, Mesa, U-Boot, and the bootloader must be Gravity builds; config.sh
 fails if a stock package was substituted or the M4 DTB is missing. The image
-configuration assembles stage 2 via update-m1n1 on the ESP. Stage 1 remains a
+configuration assembles stage 2 via update-graviton on the ESP. Stage 1 remains a
 separate installer-bundle asset. No builder login credentials are added to images.
 
 ## Remaining release work
@@ -135,7 +135,7 @@ images, RPMs, test credentials and TLS private keys outside this repository.
 
 Remaining upstream names are intentional: `alsa-ucm-asahi` is an installed
 Fedora dependency, and legacy audio/platform package names occur in exclusion
-guards. `m1n1`, `apple_m1`, Apple device-tree names and the Fedora EFI path are
+guards. `apple_m1`, Apple device-tree names and the Fedora EFI path are
 compatibility identifiers, not Gravity branding. Do not mechanically rename
 them without changing their providers. Attribution in NOTICE is preserved.
 
