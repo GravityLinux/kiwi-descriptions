@@ -171,8 +171,8 @@ if [[ "$kiwi_profiles" == *"Workstation-KDE-Test"* ]]; then
     # Keep this explicitly non-release image on the same staging repository.
     sed -i 's|/fedora-\$releasever-\$basearch/|/fedora-$releasever-$basearch-devel/|' /etc/yum.repos.d/gravity.repo
 fi
-update-m1n1 /boot/efi/m1n1/boot.bin
-test -s /boot/efi/m1n1/boot.bin
+update-graviton /boot/efi/graviton/boot.bin
+test -s /boot/efi/graviton/boot.bin
 rm /boot/efi/.builder
 
 exit 0
