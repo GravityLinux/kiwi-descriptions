@@ -84,6 +84,7 @@ fi
 ## Enable extras install on firstboot; this will only run if the extras are
 ## actually present (and self disable afterwards)
 systemctl enable gravity-extras-firstboot.service
+systemctl enable gravity-encrypt-finish.service
 
 #======================================
 # Setup default target

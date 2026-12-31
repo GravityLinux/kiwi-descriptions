@@ -1,0 +1,17 @@
+#!/bin/sh
+cat <<'GRUBEOF'
+### BEGIN /etc/grub.d/09_gravity_firstboot_luks ###
+# Consume a one-shot gravity_encrypt_firstboot=1 flag written by the macOS
+# Swift installer into grubenv on the FAT32 ESP, clear it immediately, and
+# enable the first-boot dracut pre-mount LUKS2 encryption hook on tty0.
+if [ "${gravity_encrypt_firstboot}" = "1" ]; then
+  set gravity_encrypt_firstboot=
+  if [ -n "${env_block}" ]; then
+    save_env -f "${env_block}" gravity_encrypt_firstboot
+  else
+    save_env gravity_encrypt_firstboot
+  fi
+  set gravity_luks_firstboot_args="gravity.encrypt=1 console=tty0 quiet"
+fi
+### END /etc/grub.d/09_gravity_firstboot_luks ###
+GRUBEOF

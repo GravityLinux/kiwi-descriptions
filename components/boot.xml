@@ -19,6 +19,7 @@
 		<package name="gravity-bootloader" arch="aarch64"/>
 		<package name="gravity-fwupdate" arch="aarch64"/>
 		<package name="dracut-gravity" arch="aarch64"/>
+		<package name="cryptsetup"/>
 		<package name="update-graviton" arch="aarch64"/>
 	</packages>
 </image>
