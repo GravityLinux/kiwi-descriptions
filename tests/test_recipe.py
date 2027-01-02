@@ -12,8 +12,9 @@ class RecipeTests(unittest.TestCase):
         image_type = tree.find("preferences[@profiles='WorkstationCommon']/type")
         args = image_type.attrib['kernelcmdline'].split()
         self.assertNotIn('nohlt', args)
-        for arg in ('rhgb', 'quiet', 'idle=nop', 'arm64.nowfxt',
-                    'appledrm.hdmi_audio=1'):
+        self.assertNotIn('rhgb', args)
+        self.assertNotIn('quiet', args)
+        for arg in ('idle=nop', 'arm64.nowfxt', 'appledrm.hdmi_audio=1'):
             self.assertEqual(args.count(arg), 1, arg)
         for name in ('Workstation-KDE', 'Workstation-GNOME', 'Workstation-Sway',
                      'Workstation-KDE-Test', 'Workstation-KDE-Experimental',
